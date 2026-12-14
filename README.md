@@ -1,2 +1,2 @@
 # Prescription_generator
-Retro Games
+print a prescription
