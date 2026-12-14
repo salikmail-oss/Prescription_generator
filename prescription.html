@@ -1,0 +1,793 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prescription Generator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    margin: 0;
+    padding: 20px;
+    color: #172033;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+}
+
+h1 { color: #2457c5; }
+
+.section {
+    background: white;
+    padding: 20px;
+    margin-bottom: 18px;
+    border-radius: 10px;
+    border: 1px solid #dce2eb;
+}
+
+h2 {
+    font-size: 18px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd3df;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+label {
+    font-size: 13px;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+}
+
+button {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 5px;
+    font-weight: bold;
+}
+
+.primary {
+    background: #2457c5;
+    color: white;
+}
+
+.secondary {
+    background: #e5eaf2;
+}
+
+.remove {
+    background: #ffe1e1;
+    color: #a00;
+}
+
+.medication {
+    border: 1px solid #dce2eb;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 7px;
+    background: #fafcff;
+}
+
+.med-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.note {
+    background: #fff6df;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+@media(max-width:650px) {
+    .grid, .med-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    #prescription {
+        display: block !important;
+    }
+
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+}
+
+#prescription {
+    display: none;
+    background: white;
+    padding: 20px;
+    color: black;
+}
+
+.rx-header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 2px solid black;
+    padding-bottom: 15px;
+}
+
+.rx-doctor {
+    text-align: right;
+}
+
+.patient-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #777;
+}
+
+.rx-symbol {
+    font-size: 35px;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    border-bottom: 1px solid #aaa;
+    padding: 10px 5px;
+    text-align: left;
+    vertical-align: top;
+    font-size: 13px;
+}
+
+.signature {
+    margin-top: 65px;
+    text-align: right;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="no-print">
+
+<h1>Prescription Generator</h1>
+<p>Create professional medical prescriptions and save them as PDF.</p>
+
+<div class="note">
+<strong>Important:</strong> Medication presets are editable reference entries,
+not prescribing recommendations. Verify the indication, formulation,
+patient-specific dose, contraindications, allergies, interactions and
+renal/hepatic function before prescribing. Adult presets must not be
+automatically applied to children or other special populations.
+</div>
+
+<!-- DOCTOR DETAILS -->
+
+<div class="section">
+
+<h2>1. Doctor Details</h2>
+
+<div class="grid">
+
+<div>
+<label>Doctor Name</label>
+<input id="doctor" placeholder="Dr. Name">
+</div>
+
+<div>
+<label>Qualification</label>
+<input id="qualification" placeholder="MBBS, MD, etc.">
+</div>
+
+<div>
+<label>Registration Number</label>
+<input id="registration" placeholder="Medical registration number">
+</div>
+
+<div>
+<label>Speciality</label>
+<input id="speciality" placeholder="Speciality">
+</div>
+
+<div>
+<label>Clinic / Hospital Name</label>
+<input id="clinic">
+</div>
+
+<div>
+<label>Phone Number</label>
+<input id="doctorphone">
+</div>
+
+<div>
+<label>Clinic Address</label>
+<input id="address">
+</div>
+
+<div>
+<label>Email</label>
+<input id="email">
+</div>
+
+</div>
+</div>
+
+<!-- PATIENT DETAILS -->
+
+<div class="section">
+
+<h2>2. Patient Details</h2>
+
+<div class="grid">
+
+<div>
+<label>Patient Name</label>
+<input id="patient">
+</div>
+
+<div>
+<label>Age</label>
+<input id="age">
+</div>
+
+<div>
+<label>Sex</label>
+<select id="sex">
+<option value="">Select</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+</div>
+
+<div>
+<label>Weight (kg)</label>
+<input id="weight">
+</div>
+
+<div>
+<label>Patient ID / UHID</label>
+<input id="uhid">
+</div>
+
+<div>
+<label>Date</label>
+<input type="date" id="date">
+</div>
+
+<div>
+<label>Allergies</label>
+<input id="allergies" placeholder="Drug allergies / NKDA">
+</div>
+
+<div>
+<label>Diagnosis</label>
+<input id="diagnosis">
+</div>
+
+</div>
+</div>
+
+<!-- MEDICATIONS -->
+
+<div class="section">
+
+<h2>3. Medication Selection</h2>
+
+<label>Select Common Medication</label>
+
+<select id="drugSelect">
+<option value="">-- Select Medication --</option>
+
+<optgroup label="Analgesics">
+<option value="paracetamol">Paracetamol</option>
+<option value="ibuprofen">Ibuprofen</option>
+<option value="naproxen">Naproxen</option>
+</optgroup>
+
+<optgroup label="Antibiotics">
+<option value="amoxicillin">Amoxicillin</option>
+<option value="amoxyclav">Amoxicillin + Clavulanate</option>
+<option value="azithromycin">Azithromycin</option>
+<option value="doxycycline">Doxycycline</option>
+<option value="cephalexin">Cephalexin</option>
+<option value="metronidazole">Metronidazole</option>
+</optgroup>
+
+<optgroup label="Gastrointestinal">
+<option value="pantoprazole">Pantoprazole</option>
+<option value="omeprazole">Omeprazole</option>
+<option value="ondansetron">Ondansetron</option>
+<option value="lactulose">Lactulose</option>
+<option value="ors">ORS</option>
+</optgroup>
+
+<optgroup label="Antihistamines">
+<option value="cetirizine">Cetirizine</option>
+<option value="levocetirizine">Levocetirizine</option>
+<option value="loratadine">Loratadine</option>
+</optgroup>
+
+<optgroup label="Respiratory">
+<option value="salbutamol">Salbutamol inhaler</option>
+</optgroup>
+
+<optgroup label="Antidiabetics">
+<option value="metformin">Metformin</option>
+</optgroup>
+
+<optgroup label="Antihypertensives">
+<option value="amlodipine">Amlodipine</option>
+</optgroup>
+
+<optgroup label="Other">
+<option value="atorvastatin">Atorvastatin</option>
+<option value="iron">Ferrous salt</option>
+<option value="folic">Folic Acid</option>
+<option value="vitd">Vitamin D3</option>
+</optgroup>
+
+</select>
+
+<br><br>
+
+<label>Or Enter Custom Medication</label>
+<input id="customDrug" placeholder="Enter generic / brand name">
+
+<br><br>
+
+<button class="primary" onclick="addMedication()">
++ Add Medication
+</button>
+
+<button class="secondary" onclick="addCustom()">
++ Add Custom Entry
+</button>
+
+<div id="medicationList"></div>
+
+</div>
+
+<!-- ADVICE -->
+
+<div class="section">
+
+<h2>4. Advice and Follow-up</h2>
+
+<label>General Advice</label>
+<textarea id="advice" rows="4"></textarea>
+
+<br><br>
+
+<label>Investigations</label>
+<textarea id="investigations" rows="2"></textarea>
+
+<br><br>
+
+<label>Follow-up</label>
+<input id="followup" placeholder="Review after ...">
+
+</div>
+
+<button class="primary" onclick="generatePDF()">
+Generate PDF / Print Prescription
+</button>
+
+<button class="secondary" onclick="resetForm()">
+Clear Form
+</button>
+
+</div>
+
+<!-- PRINTABLE PRESCRIPTION -->
+
+<div id="prescription">
+
+<div class="rx-header">
+
+<div>
+<h2 id="pClinic">Clinic Name</h2>
+<p id="pAddress"></p>
+<p id="pDoctorPhone"></p>
+</div>
+
+<div class="rx-doctor">
+<h3 id="pDoctor"></h3>
+<p id="pQualification"></p>
+<p id="pSpeciality"></p>
+<p id="pRegistration"></p>
+</div>
+
+</div>
+
+<div class="patient-info">
+
+<div><strong>Patient:</strong> <span id="pPatient"></span></div>
+<div><strong>Date:</strong> <span id="pDate"></span></div>
+<div><strong>Age / Sex:</strong> <span id="pAgeSex"></span></div>
+<div><strong>Weight:</strong> <span id="pWeight"></span></div>
+<div><strong>UHID:</strong> <span id="pUHID"></span></div>
+<div><strong>Allergies:</strong> <span id="pAllergies"></span></div>
+<div style="grid-column:1/-1"><strong>Diagnosis:</strong> <span id="pDiagnosis"></span></div>
+
+</div>
+
+<div class="rx-symbol">℞</div>
+
+<table>
+
+<thead>
+<tr>
+<th>Medication</th>
+<th>Dose / Route</th>
+<th>Frequency</th>
+<th>Duration</th>
+<th>Instructions</th>
+</tr>
+</thead>
+
+<tbody id="pMedicationList"></tbody>
+
+</table>
+
+<br>
+
+<strong>Advice:</strong>
+<p id="pAdvice"></p>
+
+<strong>Investigations:</strong>
+<p id="pInvestigations"></p>
+
+<strong>Follow-up:</strong>
+<p id="pFollowup"></p>
+
+<div class="signature">
+<br><br>
+_________________________<br>
+Doctor's Signature
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+// COMMON ADULT REFERENCE PRESETS
+// Verify all prescriptions individually.
+
+const drugs = {
+
+paracetamol: ["Paracetamol","500 mg","Oral",
+"Every 6-8 hours PRN","As needed",
+"Routine adult self-care maximum 3 g/day; individualise."],
+
+ibuprofen: ["Ibuprofen","200-400 mg","Oral",
+"Every 6-8 hours PRN","Short course",
+"With food. Assess GI, renal and cardiovascular risks."],
+
+naproxen: ["Naproxen","250 mg","Oral",
+"Twice daily","Short course",
+"With food. Assess NSAID contraindications."],
+
+amoxicillin: ["Amoxicillin","500 mg","Oral",
+"Every 8 hours","Indication-specific",
+"Antibiotic. Confirm bacterial indication, allergy and renal function."],
+
+amoxyclav: ["Amoxicillin + Clavulanate","875/125 mg","Oral",
+"Every 12 hours","Indication-specific",
+"Antibiotic. Check formulation, allergy and renal function."],
+
+azithromycin: ["Azithromycin","500 mg","Oral",
+"Once daily","Indication-specific",
+"Antibiotic. Check QT risk and local guidelines."],
+
+doxycycline: ["Doxycycline","100 mg","Oral",
+"Indication-specific","Indication-specific",
+"Antibiotic. Avoid in pregnancy; take with water and remain upright."],
+
+cephalexin: ["Cephalexin","500 mg","Oral",
+"Indication-specific","Indication-specific",
+"Antibiotic. Assess allergy and renal function."],
+
+metronidazole: ["Metronidazole","400 mg","Oral",
+"Indication-specific","Indication-specific",
+"Check indication, interactions and local guidelines."],
+
+pantoprazole: ["Pantoprazole","40 mg","Oral",
+"Once daily before food","As indicated",
+"Review indication and duration."],
+
+omeprazole: ["Omeprazole","20 mg","Oral",
+"Once daily before food","As indicated",
+"Review indication and duration."],
+
+ondansetron: ["Ondansetron","4 mg","Oral",
+"Every 8-12 hours PRN","Short term",
+"Assess QT prolongation risk and interactions."],
+
+lactulose: ["Lactulose","15-30 mL","Oral",
+"Once daily; titrate","As indicated",
+"Titrate to soft stools."],
+
+ors: ["ORS","As per packet","Oral",
+"Frequent small sips","Until rehydrated",
+"Use exact packet dilution."],
+
+cetirizine: ["Cetirizine","10 mg","Oral",
+"Once daily","As needed",
+"May cause drowsiness; assess renal function."],
+
+levocetirizine: ["Levocetirizine","5 mg","Oral",
+"Once daily","As needed",
+"May cause drowsiness; assess renal function."],
+
+loratadine: ["Loratadine","10 mg","Oral",
+"Once daily","As needed",
+"Assess significant hepatic impairment."],
+
+salbutamol: ["Salbutamol inhaler","100 mcg/puff","Inhalation",
+"As per asthma action plan","As prescribed",
+"Specify puffs and technique. Review asthma control."],
+
+metformin: ["Metformin","500 mg","Oral",
+"Once daily with meal; titrate","Long term",
+"Check eGFR and individualise."],
+
+amlodipine: ["Amlodipine","5 mg","Oral",
+"Once daily","Long term",
+"Monitor BP and peripheral oedema."],
+
+atorvastatin: ["Atorvastatin","10 mg","Oral",
+"Once daily","Long term",
+"Individualise according to cardiovascular risk and LDL goal."],
+
+iron: ["Ferrous salt","Specify elemental iron","Oral",
+"Individualise","As indicated",
+"Specify elemental iron dose."],
+
+folic: ["Folic acid","5 mg","Oral",
+"Once daily when indicated","Indication-specific",
+"Assess B12 deficiency where appropriate."],
+
+vitd: ["Cholecalciferol","Specify IU","Oral",
+"Specify schedule","Individualised",
+"Avoid unsupervised high-dose regimens."]
+
+};
+
+// ADD PRESET MEDICATION
+
+function addMedication() {
+
+    let key = document.getElementById("drugSelect").value;
+
+    if(!key) {
+        alert("Please select a medication.");
+        return;
+    }
+
+    createMedication(drugs[key]);
+
+    document.getElementById("drugSelect").value = "";
+
+}
+
+// ADD CUSTOM MEDICATION
+
+function addCustom() {
+
+    let name = document.getElementById("customDrug").value;
+
+    if(!name) {
+        alert("Enter medication name.");
+        return;
+    }
+
+    createMedication([name,"","","","",""]);
+
+    document.getElementById("customDrug").value = "";
+
+}
+
+// CREATE MEDICATION ROW
+
+function createMedication(data) {
+
+    let div = document.createElement("div");
+
+    div.className = "medication";
+
+    div.innerHTML = `
+
+    <button class="remove" onclick="this.parentElement.remove()">
+    Remove
+    </button>
+
+    <div class="med-grid">
+
+    <div>
+    <label>Medication</label>
+    <input class="medName" value="${escapeHTML(data[0])}">
+    </div>
+
+    <div>
+    <label>Dose</label>
+    <input class="medDose" value="${escapeHTML(data[1])}">
+    </div>
+
+    <div>
+    <label>Route</label>
+    <input class="medRoute" value="${escapeHTML(data[2])}">
+    </div>
+
+    <div>
+    <label>Frequency</label>
+    <input class="medFrequency" value="${escapeHTML(data[3])}">
+    </div>
+
+    <div>
+    <label>Duration</label>
+    <input class="medDuration" value="${escapeHTML(data[4])}">
+    </div>
+
+    <div>
+    <label>Instructions</label>
+    <input class="medInstructions" value="${escapeHTML(data[5])}">
+    </div>
+
+    </div>
+    `;
+
+    document.getElementById("medicationList").appendChild(div);
+
+}
+
+function escapeHTML(value) {
+    return String(value || "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;",
+        '"':"&quot;", "'":"&#39;"
+    })[c]);
+}
+
+// GENERATE PRESCRIPTION
+
+function generatePDF() {
+
+    function get(id) {
+        return document.getElementById(id).value;
+    }
+
+    function set(id,value) {
+        document.getElementById(id).textContent = value || "-";
+    }
+
+    set("pClinic",get("clinic") || "Clinic / Hospital");
+
+    set("pAddress",get("address"));
+    set("pDoctorPhone",get("doctorphone"));
+
+    set("pDoctor",get("doctor"));
+    set("pQualification",get("qualification"));
+    set("pSpeciality",get("speciality"));
+    set("pRegistration",get("registration"));
+
+    set("pPatient",get("patient"));
+    set("pDate",get("date"));
+    set("pAgeSex",get("age")+" / "+get("sex"));
+    set("pWeight",get("weight"));
+    set("pUHID",get("uhid"));
+    set("pAllergies",get("allergies"));
+    set("pDiagnosis",get("diagnosis"));
+
+    set("pAdvice",get("advice"));
+    set("pInvestigations",get("investigations"));
+    set("pFollowup",get("followup"));
+
+    let tbody = document.getElementById("pMedicationList");
+
+    tbody.innerHTML = "";
+
+    let medications = document.querySelectorAll(".medication");
+
+    medications.forEach(med => {
+
+        let values = [
+            med.querySelector(".medName").value,
+            med.querySelector(".medDose").value +
+            " / " +
+            med.querySelector(".medRoute").value,
+            med.querySelector(".medFrequency").value,
+            med.querySelector(".medDuration").value,
+            med.querySelector(".medInstructions").value
+        ];
+
+        if(!values[0].trim()) return;
+
+        let row = document.createElement("tr");
+
+        values.forEach(value => {
+
+            let cell = document.createElement("td");
+            cell.textContent = value || "-";
+            row.appendChild(cell);
+
+        });
+
+        tbody.appendChild(row);
+
+    });
+
+    document.getElementById("prescription").style.display = "block";
+
+    window.print();
+
+}
+
+// RESET FORM
+
+function resetForm() {
+
+    if(!confirm("Clear all prescription details?")) return;
+
+    document.querySelectorAll("input, textarea").forEach(input => {
+        input.value = "";
+    });
+
+    document.querySelectorAll("select").forEach(select => {
+        select.selectedIndex = 0;
+    });
+
+    document.getElementById("medicationList").innerHTML = "";
+
+    document.getElementById("prescription").style.display = "none";
+
+}
+
+document.getElementById("date").value =
+new Date().toISOString().slice(0,10);
+
+</script>
+
+</body>
+</html>
